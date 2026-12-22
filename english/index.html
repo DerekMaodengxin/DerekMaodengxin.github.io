@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>英语随身练 · 家庭版</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153d40;background:#f2f5ef;font:16px/1.5 system-ui,sans-serif}main{max-width:620px;margin:auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom))}header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:23px;margin:0;letter-spacing:1px}button,select,textarea{font:inherit;color:inherit;border:1px solid #cddcd5;background:white;border-radius:13px;padding:9px 12px;min-height:46px;cursor:pointer}button{font-weight:650;touch-action:manipulation}select{width:100%;margin:18px 0 12px;font-weight:600}nav{padding:4px;border-radius:16px;background:#dfe9e2}nav button{flex:1;background:none;border:none;padding:6px 0}nav [aria-pressed=true]{background:white;box-shadow:0 2px 4px #1232;color:#006856}.main{background:#006b59;color:white;border:0;flex:1}section{background:white;border:1px solid #dbe4da;border-radius:24px;padding:18px;margin:14px 0;box-shadow:0 6px 20px #18352408}small,p{color:#516966;font-size:14px}progress{accent-color:#08745c;width:100%;height:9px}#face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;width:100%;min-height:clamp(182px,33svh,350px);border:none;overflow-wrap:anywhere;padding:12px 0}strong{font:700 clamp(26px,7.6vw,42px)/1.25 Arial,sans-serif;white-space:pre-wrap}#cn{font-size:21px;color:#00725c}#face small{font-weight:400}footer button{flex:1;padding:9px 4px}#known[aria-pressed=true]{background:#fff0bf;color:#755001}#play{font-size:19px}#status{min-height:24px;margin:8px 0}dialog{color:inherit;border:0;border-radius:20px;width:min(94%,520px);padding:20px}dialog::backdrop{background:#09252b99}textarea{width:100%;min-height:170px;cursor:text}h2{margin:0;font-size:20px}input[type=file]{max-width:100%}#help{font-size:14px}button:active{transform:translateY(1px)}button:disabled{opacity:.45}label{display:block;margin:10px 0}#auto[aria-pressed=true]{background:#ffefc9}#custom{font-size:15px}
+</style>
+<main><header><h1>英语随身练</h1><button id="custom">导入练习</button></header>
+<select id="topics" aria-label="选择主题"></select>
+<nav><button>单词</button><button>句子</button><button>听写</button></nav>
+<section><div class="row"><small id="count"></small><small id="score"></small></div><progress id="bar"></progress>
+<button id="face"><strong lang="en" id="en"></strong><span id="cn"></span><small id="hint"></small></button>
+<div class="row"><button id="slow" aria-label="切换语速">0.85×</button><button id="play" class="main">▶ 朗读</button><button id="auto">连读</button></div></section>
+<footer><button id="prev">上一条</button><button id="known">已掌握</button><button id="next">下一条</button></footer>
+<p id="status" role="status"></p><details id="help"><summary>怎么练习？</summary><p>先选主题，再选单词或句子。点卡片查看中文。听写时点朗读，在纸上写下答案，再点卡片核对。连读会留出跟读时间，读到最后一条停止。</p><p>使用手机自带的英语语音，部分系统需要联网。若没有声音，请检查媒体音量及英语语音包，或改用系统浏览器。练习记录只保存在当前浏览器，清理数据后会消失。</p><p>本站为原创主题练习。导入内容保存在本机，朗读可能调用系统在线语音，请勿输入隐私信息。</p></details></main>
+<dialog id="edit"><div class="row"><h2>我的练习</h2><button id="cancel">取消</button></div><p>打开老师分享的 UTF-8 文本，或直接粘贴。每行一条，英文和中文用 | 或制表符分隔。含空格的英文默认归为句子，在短语前加 * 可归为单词。</p>
+<input type="file" id="upload" accept=".txt,text/plain"><p></p><textarea id="raw" placeholder="kite | 风筝&#10;*fly a kite | 放风筝&#10;My kite is red. | 我的风筝是红色的。"></textarea>
+<p id="msg">保存将更新本机的自编练习。</p><div class="row"><button id="download">导出 TXT</button><button id="apply" class="main">保存并练习</button></div></dialog>
+<script>
+const source=`初次见面|hello 你好|name 名字|friend 朋友|meet 认识|new 新的|class 班级|Hello, my name is Mia. 我叫米娅，你好！|I am new to this class. 我刚来这个班。|Can we be friends? 我们可以做朋友吗？
+我的书桌|desk 书桌|pen 钢笔|paper 纸|blue 蓝色的|under 在…下面|draw 画|A blue pen is on my desk. 我的书桌上有一支蓝色钢笔。|The paper is under my book. 纸在我的书下面。|Let's draw a little boat. 咱们画一艘小船吧。
+公园漫步|park 公园|lake 湖|tree 树|duck 鸭子|walk 散步|quiet 安静的|We walk to the park. 我们步行去公园。|Two ducks are on the lake. 湖面上有两只鸭子。|It is quiet under the tree. 树下很安静。
+家人相册|family 家人|photo 照片|sister 姐妹|brother 兄弟|smile 微笑|baby 婴儿|This is a photo of my family. 这是我家的全家福。|Who is the baby? 那个小宝宝是谁？|My little sister has a sweet smile. 我妹妹笑起来很甜。
+校园寻路|school 学校|library 图书馆|hall 礼堂|near 在…附近|turn 转弯|left 左边|Where is the school library? 学校图书馆在哪里？|Turn left at the big tree. 在大树那里左转。|It is near the hall. 它在礼堂附近。
+喜爱的学科|maths 数学|music 音乐|science 科学|art 美术|easy 容易的|why 为什么|Why do you like music? 你为什么喜欢音乐？|Art is easy for me. 美术对我来说很简单。|We have science on Friday. 我们星期五有科学课。
+放学以后|club 社团|join 加入|drum 鼓|sing 唱歌|dance 跳舞|play 演奏|I want to join the music club. 我想加入音乐社。|Can you play the drums? 你会打鼓吗？|We sing and dance after school. 放学后我们唱歌跳舞。
+我的一天|morning 早晨|breakfast 早餐|usually 通常|read 阅读|early 早早地|bedtime 就寝时间|What time do you get up? 你几点起床？|I usually have breakfast at seven. 我通常七点吃早餐。|We read together every night. 我们每天晚上一起看书。
+生日计划|birthday 生日|party 聚会|cake 蛋糕|gift 礼物|when 什么时候|make 制作|When is your birthday? 你的生日是什么时候？|Let's make a cake for Dad. 咱们给爸爸做一个蛋糕吧。|The party starts at four. 聚会四点开始。
+周末野餐|picnic 野餐|apple 苹果|bread 面包|water 水|bring 带来|share 分享|We have a picnic on Sunday. 我们星期天去野餐。|Can you bring some water? 你能带点水来吗？|I share my apples with Ben. 我和本分享我的苹果。`
+
+const $=id=>document.getElementById(id),tabs=[...document.querySelectorAll('nav button')],key='homeEnglish1'
+let data={}
+try{data=JSON.parse(localStorage.getItem(key))||{}}catch{}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{$('status').textContent='浏览器无法保存，当前练习仍可使用。'}}
+function parse(t){return t.split(/\r?\n/).filter(x=>x.trim()).map(x=>{let [a,b='']=x.split(/[|\t｜]/).map(s=>s.trim());return [a.replace(/^\*/,'').trim(),b,+(!a.startsWith('*')&&a.includes(' '))]}).filter(x=>x[0])}
+const lessons=source.split('\n').map(row=>{const [name,...items]=row.split('|');return [name,items.map((x,i)=>[x.slice(0,x.lastIndexOf(' ')),x.slice(x.lastIndexOf(' ')+1),+(i>=6)])]})
+function menu(){lessons.length=10;if(data.raw)lessons.push(['我的练习',parse(data.raw)]);$('topics').replaceChildren(...lessons.map(([name],i)=>new Option(String(i+1).padStart(2,'0')+'   '+name,i)));$('topics').selectedIndex=lessons[data.t]?data.t:0}
+let list=[],mode=0,i=0,open=false,run=false,timer,token=0,rate=.85,voice
+const synth=window.speechSynthesis
+function stop(){token++;clearTimeout(timer);run=false;synth?.cancel();$('auto').textContent='连读';$('auto').ariaPressed='false';$('status').textContent=''}
+function load(m,n=0){stop();data.t=$('topics').selectedIndex;const all=lessons[data.t][1];mode=m;list=all.filter(x=>x[2]===+(m===1));if(!list.length){list=all;if(m!==2)mode=all[0][2]}
+tabs.forEach((t,j)=>{t.ariaPressed=String(j===mode);t.disabled=j<2&&!all.some(x=>x[2]===j)});i=list[n]?n:0;open=false;render()}
+function render(){
+ const [a,b]=list[i];data.i=i;data.m=mode;save()
+ $('en').textContent=mode===2&&!open?'•••':a;$('cn').textContent=open?b:''
+ $('hint').textContent=open?'轻触隐藏':mode===2?'先听写，轻触核对答案':'轻触查看中文'
+ $('count').textContent='第 '+(i+1)+' / '+list.length+' 条';$('bar').max=list.length;$('bar').value=i+1
+ const known=x=>data.done?.includes(x[0])
+ $('score').textContent='已掌握 '+list.filter(known).length+' 条'
+ $('known').ariaPressed=String(!!known(list[i]));$('known').textContent=known(list[i])?'✓ 已掌握':'标为掌握'
+ $('prev').disabled=i===0;$('next').textContent=i+1===list.length?'回到开头':'下一条'
+}
+function speak(){
+ const t=++token
+ function fail(){if(token!==t)return;stop();$('status').textContent='无法播放，请检查手机英语语音包，或在系统浏览器中打开。'}
+ if(!synth)return fail()
+ voice=new SpeechSynthesisUtterance(list[i][0]);voice.lang='en-US';voice.rate=rate
+ voice.onerror=fail;voice.onend=()=>{if(token!==t)return;clearTimeout(timer);if(!run)return;if(i+1===list.length){stop();$('status').textContent='本组练习完成';return}
+ $('status').textContent=mode===2?'请写下听到的内容':'轮到你读了'
+ timer=setTimeout(()=>{if(token!==t)return;open=false;i++;render();speak()},mode===2?5500:Math.max(2200,list[i][0].length*105))}
+ $('status').textContent=run?'正在连读…':'';timer=setTimeout(fail,Math.max(12000,list[i][0].length*300));synth.speak(voice)
+}
+$('play').onclick=()=>{stop();speak()};$('auto').onclick=()=>{if(run)return stop();stop();run=true;$('auto').ariaPressed='true';$('auto').textContent='停止';speak()}
+$('slow').onclick=()=>{stop();rate=rate===.85?.7:rate===.7?1:.85;$('slow').textContent=rate+'×'}
+$('face').onclick=()=>{open=!open;render()}
+$('known').onclick=()=>{let s=new Set(data.done),a=list[i][0];if(s.has(a))s.delete(a);else s.add(a);data.done=[...s];render()}
+$('prev').onclick=()=>load(mode,i-1);$('next').onclick=()=>load(mode,i+1)
+$('topics').onchange=()=>load(mode);tabs.forEach((b,j)=>b.onclick=()=>load(j))
+$('custom').onclick=()=>{stop();$('raw').value=data.raw||'';$('edit').showModal()}
+$('cancel').onclick=()=>$('edit').close()
+$('upload').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value='';if(f.size>200000)return $('msg').textContent='文件过大，请分成小组导入。';$('raw').value=await f.text()}
+$('apply').onclick=()=>{let raw=$('raw').value.trim();if(!parse(raw).length||raw.length>100000)return $('msg').textContent='请填写练习内容，最多十万字符。';data.raw=raw;data.t=10;menu();load(0);$('edit').close()}
+$('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('raw').value],{type:'text/plain'}));a.download='英语练习.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
+document.onvisibilitychange=()=>{if(document.hidden)stop()};menu();load(data.m||0,data.i||0)
+</script></html>
